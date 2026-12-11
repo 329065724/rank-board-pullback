@@ -34,16 +34,26 @@ into this codebase.
 npm install
 npm run studio          # preview in Remotion Studio
 npm run render          # -> out/RankBoard.mp4 (1080x1920, 30 fps, 240 frames)
+npm run render:games    # -> out/RankBoardGames.mp4 (same motion, game-ranking content)
 npm run still -- --frame=120
 ```
 
-Composition id: `RankBoard`.
+Compositions: `RankBoard` (gadget demo content) and `RankBoardGames`
+(game-ranking content preset). Both are 1080x1920 / 30 fps / 240 frames.
+
+## Content is parameterized
+
+`src/content.ts` holds two content presets (labels, titles, 11 rows each).
+The motion lives in `src/cam.ts` (measured per-frame camera) and `src/data.ts`
+(swap windows, ranking, score count-up) and does not depend on the preset.
+Swapping content only touches the preset plus the glyph coverage of the
+bundled Noto Sans SC subset.
 
 ## Notes
 
 - No reference video, frames or audio are included in this repository;
   the video renders silent.
-- Fonts: Inter (OFL) and a Noto Sans SC variable subset (OFL) — see
-  `public/fonts/`.
+- Fonts: Inter (OFL) and a Noto Sans SC variable subset covering both presets
+  (OFL) — see `public/fonts/`.
 - Camera numbers in `src/cam.ts` are detector output (smoothed), not
   hand-tuned constants.

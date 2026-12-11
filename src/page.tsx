@@ -1,6 +1,7 @@
 import React from 'react';
 import {C, FONT, HEADER_BOT, PAGE_H, PAGE_W, ROW_H} from './theme';
 import {Item} from './data';
+import {BoardContent} from './content';
 
 export type RowView = {
 	item: Item;
@@ -81,18 +82,14 @@ const RangeArrow: React.FC = () => (
 	</svg>
 );
 
-const NAV_TABS = [
-	{x: 330, label: '行情', caret: false},
-	{x: 427, label: '企业', caret: true},
-	{x: 540, label: '行业', caret: true},
-	{x: 607, label: '板块', caret: true},
-	{x: 675, label: '趋势', caret: true},
-];
+const NAV_X = [330, 427, 540, 607, 675];
+const NAV_CARET = [false, true, true, true, true];
 
-export const BoardPage: React.FC<{rows: RowView[]; hlPos: number; headerBlur: number}> = ({
+export const BoardPage: React.FC<{rows: RowView[]; hlPos: number; headerBlur: number; content: BoardContent}> = ({
 	rows,
 	hlPos,
 	headerBlur,
+	content,
 }) => {
 	const bandTop = HEADER_BOT + hlPos * ROW_H - 11;
 	const hb = headerBlur;
@@ -104,33 +101,33 @@ export const BoardPage: React.FC<{rows: RowView[]; hlPos: number; headerBlur: nu
 			<div style={{position: 'absolute', left: 0, top: 246, width: PAGE_W, height: 54, filter: hb ? `blur(${hb}px)` : undefined}}>
 				<div style={{position: 'absolute', left: 40, top: 18, display: 'flex', alignItems: 'center', gap: 9}}>
 					<Grid />
-					<span style={{fontSize: 16, fontWeight: 500, color: '#332F2A', letterSpacing: 0.2}}>榜单概览</span>
+					<span style={{fontSize: 16, fontWeight: 500, color: '#332F2A', letterSpacing: 0.2}}>{content.brand}</span>
 				</div>
 				<div style={{position: 'absolute', left: 415, top: 7, width: 62, height: 40, borderRadius: 9, background: C.pill}} />
-				{NAV_TABS.map((t) => (
-					<div key={t.label} style={{position: 'absolute', left: t.x, top: 17, display: 'flex', alignItems: 'center', gap: 5}}>
-						<span style={{fontSize: 16, fontWeight: 500, color: t.label === '企业' ? '#26251F' : '#55534E'}}>{t.label}</span>
-						{t.caret ? <Caret /> : null}
+				{content.nav.map((label, i) => (
+					<div key={label} style={{position: 'absolute', left: NAV_X[i], top: 17, display: 'flex', alignItems: 'center', gap: 5}}>
+						<span style={{fontSize: 16, fontWeight: 500, color: i === 1 ? '#26251F' : '#55534E'}}>{label}</span>
+						{NAV_CARET[i] ? <Caret /> : null}
 					</div>
 				))}
 				<div style={{position: 'absolute', left: 1065, top: 8, width: 92, height: 38, background: C.black, borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-					<span style={{fontSize: 15, fontWeight: 500, color: '#F5F4EF', letterSpacing: 0.3}}>查看榜单</span>
+					<span style={{fontSize: 15, fontWeight: 500, color: '#F5F4EF', letterSpacing: 0.3}}>{content.cta}</span>
 				</div>
 			</div>
 
 			{/* title block */}
 			<div style={{position: 'absolute', left: 34, top: 306, filter: hb ? `blur(${hb}px)` : undefined}}>
 				<div style={{display: 'flex', alignItems: 'flex-start', gap: 20}}>
-					<span style={{fontSize: 42, fontWeight: 800, color: '#17160F', lineHeight: '50px', letterSpacing: -0.6}}>数码好物热榜</span>
+					<span style={{fontSize: 42, fontWeight: 800, color: '#17160F', lineHeight: '50px', letterSpacing: -0.6}}>{content.title}</span>
 					<div style={{marginTop: 8, height: 34, padding: '0 12px', borderRadius: 7, background: '#F2EFE6', display: 'flex', alignItems: 'center', gap: 7}}>
 						<Trophy />
-						<span style={{fontSize: 15, fontWeight: 500, color: '#6B5E3F'}}>综合排名</span>
+						<span style={{fontSize: 15, fontWeight: 500, color: '#6B5E3F'}}>{content.badge}</span>
 					</div>
 				</div>
-				<div style={{marginTop: 8, fontSize: 19, fontWeight: 500, color: C.sub, letterSpacing: 0.2}}>数码好物热度动画演示 · 展示排名变化。</div>
+				<div style={{marginTop: 8, fontSize: 19, fontWeight: 500, color: C.sub, letterSpacing: 0.2}}>{content.subtitle}</div>
 				<div style={{marginTop: 8, display: 'flex', alignItems: 'center', gap: 7}}>
 					<Target />
-					<span style={{fontSize: 14, fontWeight: 400, color: C.faint, letterSpacing: 0.3}}>排名攀升动效 · 11款产品 · 示例分值</span>
+					<span style={{fontSize: 14, fontWeight: 400, color: C.faint, letterSpacing: 0.3}}>{content.meta}</span>
 				</div>
 			</div>
 
@@ -140,35 +137,35 @@ export const BoardPage: React.FC<{rows: RowView[]; hlPos: number; headerBlur: nu
 			<div style={{position: 'absolute', left: 0, top: 478, width: PAGE_W, height: 30, filter: hb ? `blur(${hb}px)` : undefined}}>
 				<div style={{position: 'absolute', left: 34, top: 6, display: 'flex', alignItems: 'center', gap: 8}}>
 					<Sliders />
-					<span style={{fontSize: 15, fontWeight: 500, color: '#6E6D66'}}>筛选条件</span>
+					<span style={{fontSize: 15, fontWeight: 500, color: '#6E6D66'}}>{content.filterLabel}</span>
 				</div>
-				<span style={{position: 'absolute', left: 1025, top: 6, fontSize: 15, fontWeight: 400, color: '#9A9992'}}>机型</span>
+				<span style={{position: 'absolute', left: 1025, top: 6, fontSize: 15, fontWeight: 400, color: '#9A9992'}}>{content.filterRight}</span>
 				<div style={{position: 'absolute', left: 1063, top: 2, width: 62, height: 26, borderRadius: 6, background: C.pill, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-					<span style={{fontSize: 14, fontWeight: 500, color: '#55534E'}}>综合榜</span>
+					<span style={{fontSize: 14, fontWeight: 500, color: '#55534E'}}>{content.filterChip}</span>
 				</div>
 			</div>
 
 			{/* table header */}
 			<div style={{position: 'absolute', left: 0, top: 556, width: PAGE_W, height: 28, filter: hb ? `blur(${hb}px)` : undefined}}>
 				<div style={{position: 'absolute', left: 77, top: 4, display: 'flex', alignItems: 'center', gap: 6}}>
-					<span style={{fontSize: 15, fontWeight: 600, color: '#4A4945'}}>机型排名</span>
+					<span style={{fontSize: 15, fontWeight: 600, color: '#4A4945'}}>{content.colRank}</span>
 					<Sort />
 				</div>
 				<div style={{position: 'absolute', left: 236, top: 4, display: 'flex', alignItems: 'center', gap: 6}}>
-					<span style={{fontSize: 15, fontWeight: 600, color: '#4A4945'}}>产品</span>
+					<span style={{fontSize: 15, fontWeight: 600, color: '#4A4945'}}>{content.colProduct}</span>
 					<Sort />
 				</div>
 				<div style={{position: 'absolute', left: 613, top: 4, display: 'flex', alignItems: 'center', gap: 6}}>
-					<span style={{fontSize: 15, fontWeight: 600, color: '#4A4945'}}>热度评分</span>
+					<span style={{fontSize: 15, fontWeight: 600, color: '#4A4945'}}>{content.colScore}</span>
 					<Info />
 					<ArrowDown />
 				</div>
 				<div style={{position: 'absolute', left: 863, top: 4, display: 'flex', alignItems: 'center', gap: 6}}>
-					<span style={{fontSize: 15, fontWeight: 600, color: '#4A4945'}}>综合位次</span>
+					<span style={{fontSize: 15, fontWeight: 600, color: '#4A4945'}}>{content.colComposite}</span>
 					<Sort />
 				</div>
 				<div style={{position: 'absolute', left: 993, top: 4, display: 'flex', alignItems: 'center', gap: 6}}>
-					<span style={{fontSize: 15, fontWeight: 600, color: '#4A4945'}}>排名区间</span>
+					<span style={{fontSize: 15, fontWeight: 600, color: '#4A4945'}}>{content.colInterval}</span>
 					<Info />
 				</div>
 			</div>

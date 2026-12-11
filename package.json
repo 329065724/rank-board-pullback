@@ -6,6 +6,7 @@
     "studio": "remotion studio src/index.ts",
     "compositions": "remotion compositions src/index.ts",
     "render": "remotion render src/index.ts RankBoard out/RankBoard.mp4",
+    "render:games": "remotion render src/index.ts RankBoardGames out/RankBoardGames.mp4",
     "still": "remotion still src/index.ts RankBoard out/frame.png --frame=120",
     "typecheck": "tsc --noEmit"
   },

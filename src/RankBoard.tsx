@@ -3,7 +3,8 @@ import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {FontGate} from './fonts';
 import {BoardPage, RowView} from './page';
 import {camAt} from './cam';
-import {HL, ITEMS, hlPos, rankAt, rowPos, scoreAt} from './data';
+import {HL, hlPos, rankAt, rowPos, scoreAt} from './data';
+import {BoardContent} from './content';
 import {C, keyframe, PAGE_H, PAGE_W, ROW_H} from './theme';
 
 // Motion blur (screen px) added to all table content; measured from the
@@ -47,7 +48,7 @@ const DOF_GAIN: Array<[number, number]> = [
 	[205, 0],
 ];
 
-export const RankBoard: React.FC = () => {
+export const RankBoard: React.FC<{content: BoardContent}> = ({content}) => {
 	const f = useCurrentFrame();
 	const cam = camAt(f);
 	const hp = hlPos(f);
@@ -57,7 +58,7 @@ export const RankBoard: React.FC = () => {
 	const dof = (rows: number) =>
 		gain * Math.min(6.5, Math.max(0, rows - 0.55) * 1.35);
 
-	const rows: RowView[] = ITEMS.map((item, i) => {
+	const rows: RowView[] = content.items.map((item, i) => {
 		const pos = rowPos(f, i);
 		const b = dof(Math.abs(pos - hp)) + motion;
 		return {
@@ -86,14 +87,14 @@ export const RankBoard: React.FC = () => {
 					transform: `translate(540px, ${cam.sy}px) rotate(${cam.rz}deg) scale(${cam.s}) translate(${-570}px, ${-anchorY}px)`,
 				}}
 			>
-				<BoardPage rows={rows} hlPos={hp} headerBlur={headerBlur} />
+				<BoardPage rows={rows} hlPos={hp} headerBlur={headerBlur} content={content} />
 			</div>
 		</AbsoluteFill>
 	);
 };
 
-export const RankBoardWithFonts: React.FC = () => (
+export const RankBoardWithFonts: React.FC<{content: BoardContent}> = ({content}) => (
 	<FontGate>
-		<RankBoard />
+		<RankBoard content={content} />
 	</FontGate>
 );
