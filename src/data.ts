@@ -1,4 +1,5 @@
-import {clamp, easeOutCubic, smoothstep} from './theme';
+import {clamp, easeOutCubic} from './theme';
+import {HL_POS} from './climb';
 
 export type Item = {
 	name: string;
@@ -151,28 +152,10 @@ export const ITEMS: Item[] = [
 
 export const HL = 1;
 
-// Swap windows measured from the reference (highlight climbs 11 -> 2,
-// one row per pass; each pass ends on a beat).
-export const SWAPS: Array<[number, number]> = [
-	[2, 10],
-	[10, 18],
-	[18, 26],
-	[26, 34],
-	[34, 44],
-	[44, 48],
-	[48, 57],
-	[57, 60],
-	[60, 72],
-];
-
-const passT = (f: number, i: number) =>
-	smoothstep((f - SWAPS[i][0]) / (SWAPS[i][1] - SWAPS[i][0]));
-
-export const hlPos = (f: number) => {
-	let sum = 0;
-	for (let i = 0; i < SWAPS.length; i++) sum += passT(f, i);
-	return 10 - sum;
-};
+// Highlight-row position: continuous glide measured from the reference
+// (see src/climb.ts). Rows are displaced by a conveyor rule tied to this
+// curve, so nothing ever dwells between slot crossings.
+export const hlPos = (f: number) => HL_POS[Math.max(0, Math.min(239, Math.round(f)))];
 
 // Initial row index: the climber starts last; every other row keeps its
 // order but sits one slot higher.
@@ -185,8 +168,9 @@ const initIndex = (i: number) => {
 export const rowPos = (f: number, i: number) => {
 	const m = initIndex(i);
 	if (m === 0) return 0;
-	if (m === 10) return hlPos(f);
-	return m + passT(f, 9 - m);
+	const p = hlPos(f);
+	if (m === 10) return p;
+	return m + clamp(m + 1 - p, 0, 1);
 };
 
 export const scoreAt = (f: number, it: Item) =>

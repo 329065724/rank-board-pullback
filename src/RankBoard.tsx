@@ -2,42 +2,33 @@ import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {FontGate} from './fonts';
 import {BoardPage, RowView} from './page';
-import {camAt} from './cam';
+import {camAt, CAM_RZ, CAM_S, CAM_SY} from './cam';
 import {HL, hlPos, rankAt, rowPos, scoreAt} from './data';
 import {BoardContent} from './content';
 import {C, keyframe, PAGE_H, PAGE_W, ROW_H} from './theme';
 
-// Motion blur (screen px) added to all table content; measured from the
-// reference's smear during the opening whip, swap whooshes and final pull-up.
-const MOTION_BLUR: Array<[number, number]> = [
-	[0, 9],
-	[2, 10.5],
-	[4, 7.5],
-	[6, 4.5],
-	[8, 2.4],
-	[10, 1.0],
-	[13, 0.45],
-	[16, 0],
-	[26, 0],
-	[30, 0.6],
-	[34, 1.1],
-	[38, 0.45],
-	[42, 0.8],
-	[48, 0.9],
-	[52, 0.45],
-	[56, 0.75],
-	[60, 1.0],
-	[64, 0.5],
-	[70, 0.4],
-	[74, 0],
-	[172, 0],
-	[178, 0.5],
-	[184, 1.2],
-	[190, 1.0],
-	[196, 0.5],
-	[202, 0.15],
-	[208, 0],
-];
+const rad = (d: number) => (d * Math.PI) / 180;
+
+// Screen position (at the anchor column) of a page point at frame f.
+const screenY = (f: number, py: number) => {
+	const i = Math.max(0, Math.min(239, Math.round(f)));
+	const c = Math.cos(rad(CAM_RZ[i]));
+	return CAM_SY[i] + CAM_S[i] * (py - (657 + hlPos(i) * ROW_H)) * c;
+};
+
+// Screen velocity, px/frame, of the tracked anchor and of each row. Zooming
+// smears far rows much more than the tracked one, so blur is per row.
+const anchorSpeed = (f: number) => Math.abs(screenY(f + 1, 657 + hlPos(f) * ROW_H) - screenY(f, 657 + hlPos(f) * ROW_H));
+const rowSpeed = (f: number, i: number) => {
+	const py = 652 + rowPos(f, i) * ROW_H;
+	return Math.abs(screenY(f + 1, py) - screenY(f, py));
+};
+
+// The reference is a screen recording: softness is roughly constant in page
+// space, and fast camera moves smear the far rows hard (visible at f176/f196).
+const PAGE_SOFT = 0.35;
+const SHUTTER = 0.5;
+const MAX_BLUR = 12;
 
 const DOF_GAIN: Array<[number, number]> = [
 	[0, 1],
@@ -53,42 +44,45 @@ export const RankBoard: React.FC<{content: BoardContent}> = ({content}) => {
 	const cam = camAt(f);
 	const hp = hlPos(f);
 	const gain = keyframe(DOF_GAIN, f);
-	const motion = keyframe(MOTION_BLUR, f);
+	const globalBlur = PAGE_SOFT * cam.s;
 
-	const dof = (rows: number) =>
-		gain * Math.min(6.5, Math.max(0, rows - 0.55) * 1.35);
+	const dof = (rows: number) => gain * Math.min(1.6, Math.max(0, rows - 2.2) * 0.55);
 
 	const rows: RowView[] = content.items.map((item, i) => {
 		const pos = rowPos(f, i);
-		const b = dof(Math.abs(pos - hp)) + motion;
+		const b = dof(Math.abs(pos - hp)) + SHUTTER * rowSpeed(f, i);
 		return {
 			item,
 			pos,
 			rank: rankAt(pos),
 			score: scoreAt(f, item),
-			blur: b / cam.s,
+			blur: Math.min(MAX_BLUR, b) / cam.s,
 			hl: i === HL,
 		};
 	});
 
-	const headerBlur = (dof(hp + 0.07) + motion) / cam.s;
+	const headerBlur = Math.min(MAX_BLUR, dof(hp + 0.07) + SHUTTER * anchorSpeed(f)) / cam.s;
 	const anchorY = 657 + hp * ROW_H;
 
 	return (
 		<AbsoluteFill style={{background: C.beige, overflow: 'hidden'}}>
-			<div
-				style={{
-					position: 'absolute',
-					left: 0,
-					top: 0,
-					width: PAGE_W,
-					height: PAGE_H,
-					transformOrigin: '0 0',
-					transform: `translate(540px, ${cam.sy}px) rotate(${cam.rz}deg) scale(${cam.s}) translate(${-570}px, ${-anchorY}px)`,
-				}}
+			<AbsoluteFill
+				style={{filter: globalBlur > 0.05 ? `blur(${globalBlur.toFixed(2)}px)` : undefined}}
 			>
-				<BoardPage rows={rows} hlPos={hp} headerBlur={headerBlur} content={content} />
-			</div>
+				<div
+					style={{
+						position: 'absolute',
+						left: 0,
+						top: 0,
+						width: PAGE_W,
+						height: PAGE_H,
+						transformOrigin: '0 0',
+						transform: `translate(540px, ${cam.sy}px) rotate(${cam.rz}deg) scale(${cam.s}) translate(${-570}px, ${-anchorY}px)`,
+					}}
+				>
+					<BoardPage rows={rows} hlPos={hp} headerBlur={headerBlur} content={content} />
+				</div>
+			</AbsoluteFill>
 		</AbsoluteFill>
 	);
 };

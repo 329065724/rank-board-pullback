@@ -13,20 +13,24 @@ into this codebase.
 
 - **Camera** — a pure 2D affine camera (`translate 540/sy`, `rotate rz`,
   `scale s`) tracking the highlighted row. `sy`, `rz` and `s` are per-frame
-  arrays in `src/cam.ts`, measured from the reference's highlight band
-  (edge positions, edge angles, band thickness). Final match: band centre
-  within a few px, edge angle within ~0.4 deg across all 240 frames.
-- **Ranking motion** — 9 discrete swap passes over the first ~2.4 s
-  (`src/data.ts`). The climber starts at rank 11 and lands at rank 2; each
-  passed row slides one slot down behind the highlight card, which masks the
-  crossing row (z-order in `src/page.tsx`).
+  arrays in `src/cam.ts`. `s` is rotation-corrected: the highlight band reads
+  `114*s/cos(rz)` px on screen, so the band thickness alone is not the scale,
+  and the opening segment is calibrated against the white card's edges.
+  Final match: card top within ~0.4 px at rest, band centre within a few px
+  and edge angle within ~0.4 deg across the 240 frames.
+- **Ranking motion** — the highlighted row glides 11 -> 2 as one continuous,
+  monotone curve (`src/climb.ts`, monotone cubic through the measured slot
+  crossings) rather than nine eased hops, so it never dwells between swaps;
+  every other row is displaced by a conveyor rule tied to that curve, and the
+  landing happens around f82 as in the reference.
 - **Layout** — 1140 x 1920 page: beige surround, white card from y=246 to
   1496, 76 px rows from y=614, five columns, floating green highlight band
   (98 px card + soft green halo), emphasized row typography, underlined
   score with info glyph, live score count-up.
-- **Finishing** — per-row depth-of-field blur that fades out as the camera
-  settles, motion-blur keys for the opening whip / swap whooshes / final
-  pull-up.
+- **Finishing** — blur is velocity-driven: each row is smeared by its own
+  screen speed (so zooming blurs the far rows hard, as in the reference),
+  plus a mild page-space softness that models the recorded source, and a
+  defocus term that fades out as the camera settles.
 
 ## Run
 
